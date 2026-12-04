@@ -1,0 +1,468 @@
+{
+  "entities": {
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Persisted Quiz gen player profile, competitive level 1-100, Master points, IQ progression, currency wallet, inventory, and stats synced to a Google-authenticated user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the profile owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "description": "Player display name.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "avatar": {
+          "type": "string",
+          "description": "Selected emoji avatar.",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "region": {
+          "type": "string",
+          "description": "Player region label.",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "iq": {
+          "type": "integer",
+          "description": "Current player IQ score."
+        },
+        "playerLevel": {
+          "type": "integer",
+          "description": "Competitive player level (1-100)."
+        },
+        "xp": {
+          "type": "integer",
+          "description": "XP toward next competitive level."
+        },
+        "masterPoints": {
+          "type": "integer",
+          "description": "Master/Grandmaster points earned after reaching Level 100."
+        },
+        "grandmasterClaimed": {
+          "type": "boolean",
+          "description": "Whether the Grandmaster milestone rewards have been granted."
+        },
+        "unlockedLevel": {
+          "type": "integer",
+          "description": "Highest unlocked IQ path stage (1-10)."
+        },
+        "completedLevels": {
+          "type": "array",
+          "description": "List of completed IQ path stage numbers."
+        },
+        "gold": {
+          "type": "integer",
+          "description": "Gold coin balance."
+        },
+        "gems": {
+          "type": "integer",
+          "description": "Gem balance."
+        },
+        "dailyStreakCurrent": {
+          "type": "integer",
+          "description": "Current daily login streak count."
+        },
+        "dailyStreakLastClaim": {
+          "type": "string",
+          "description": "YYYY-MM-DD local date of last daily reward claim, or empty string.",
+          "maxLength": 16
+        },
+        "dailyStreakTotalDays": {
+          "type": "integer",
+          "description": "Total cumulative daily rewards claimed."
+        },
+        "ownedBackgrounds": {
+          "type": "array",
+          "description": "List of unlocked quiz arena background IDs."
+        },
+        "equippedBackground": {
+          "type": "string",
+          "description": "Currently equipped quiz arena background ID.",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "invAddTime": {
+          "type": "integer",
+          "description": "Owned +10s Time power-ups."
+        },
+        "invFreezeTime": {
+          "type": "integer",
+          "description": "Owned Time Freeze power-ups."
+        },
+        "invFiftyFifty": {
+          "type": "integer",
+          "description": "Owned 50/50 Split power-ups."
+        },
+        "invDoublePoints": {
+          "type": "integer",
+          "description": "Owned Double Pulse power-ups."
+        },
+        "mpWins": {
+          "type": "integer",
+          "description": "Global multiplayer matches won."
+        },
+        "mpPlayed": {
+          "type": "integer",
+          "description": "Global multiplayer matches played."
+        },
+        "gamesPlayed": {
+          "type": "integer",
+          "description": "Total games played."
+        },
+        "bestScore": {
+          "type": "integer",
+          "description": "Highest round score."
+        },
+        "totalScore": {
+          "type": "integer",
+          "description": "Cumulative score across rounds."
+        },
+        "totalCorrect": {
+          "type": "integer",
+          "description": "Total correct answers."
+        },
+        "totalAnswered": {
+          "type": "integer",
+          "description": "Total questions answered."
+        },
+        "bestStreak": {
+          "type": "integer",
+          "description": "Longest answer streak."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "username",
+        "avatar",
+        "region",
+        "iq",
+        "playerLevel",
+        "xp",
+        "masterPoints",
+        "grandmasterClaimed",
+        "unlockedLevel",
+        "completedLevels",
+        "gold",
+        "gems",
+        "dailyStreakCurrent",
+        "dailyStreakLastClaim",
+        "dailyStreakTotalDays",
+        "ownedBackgrounds",
+        "equippedBackground",
+        "invAddTime",
+        "invFreezeTime",
+        "invFiftyFifty",
+        "invDoublePoints",
+        "mpWins",
+        "mpPlayed",
+        "gamesPlayed",
+        "bestScore",
+        "totalScore",
+        "totalCorrect",
+        "totalAnswered",
+        "bestStreak",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PublicPlayerProfile": {
+      "title": "PublicPlayerProfile",
+      "description": "PII-free public competitive profile displayed on global rankings and inspectable by players worldwide.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "avatar": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "region": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "playerLevel": {
+          "type": "integer"
+        },
+        "xp": {
+          "type": "integer"
+        },
+        "masterPoints": {
+          "type": "integer"
+        },
+        "rankLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "rankGroup": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "iq": {
+          "type": "integer"
+        },
+        "equippedBackground": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "completedLevelsCount": {
+          "type": "integer"
+        },
+        "gamesPlayed": {
+          "type": "integer"
+        },
+        "mpWins": {
+          "type": "integer"
+        },
+        "mpPlayed": {
+          "type": "integer"
+        },
+        "bestScore": {
+          "type": "integer"
+        },
+        "totalCorrect": {
+          "type": "integer"
+        },
+        "totalAnswered": {
+          "type": "integer"
+        },
+        "bestStreak": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "username",
+        "avatar",
+        "region",
+        "isPublic",
+        "playerLevel",
+        "xp",
+        "masterPoints",
+        "rankLabel",
+        "rankGroup",
+        "iq",
+        "equippedBackground",
+        "completedLevelsCount",
+        "gamesPlayed",
+        "mpWins",
+        "mpPlayed",
+        "bestScore",
+        "totalCorrect",
+        "totalAnswered",
+        "bestStreak",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MultiplayerMatch": {
+      "title": "MultiplayerMatch",
+      "description": "Global competitive multiplayer room metadata and deterministic question deck.",
+      "type": "object",
+      "properties": {
+        "matchId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "hostUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "hostName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "status": {
+          "type": "string",
+          "enum": ["waiting", "active", "finished"]
+        },
+        "category": {
+          "type": "string",
+          "enum": ["seasonal", "science", "popculture", "world", "tech", "mix"]
+        },
+        "questionCount": {
+          "type": "integer"
+        },
+        "questionIds": {
+          "type": "array"
+        },
+        "participantUids": {
+          "type": "array"
+        },
+        "maxPlayers": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "matchId",
+        "hostUid",
+        "hostName",
+        "status",
+        "category",
+        "questionCount",
+        "questionIds",
+        "participantUids",
+        "maxPlayers",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MultiplayerMatchPlayer": {
+      "title": "MultiplayerMatchPlayer",
+      "description": "Per-player live scoreboard state inside a competitive multiplayer match.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "avatar": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "rankLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "playerLevel": {
+          "type": "integer"
+        },
+        "score": {
+          "type": "integer"
+        },
+        "correct": {
+          "type": "integer"
+        },
+        "answered": {
+          "type": "integer"
+        },
+        "currentStreak": {
+          "type": "integer"
+        },
+        "bestStreak": {
+          "type": "integer"
+        },
+        "finished": {
+          "type": "boolean"
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "username",
+        "avatar",
+        "rankLabel",
+        "playerLevel",
+        "score",
+        "correct",
+        "answered",
+        "currentStreak",
+        "bestStreak",
+        "finished",
+        "isPublic",
+        "joinedAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProgress"
+      },
+      "description": "Private Google-authenticated user profile and Quiz gen progress document."
+    },
+    "/public_profiles/{userId}": {
+      "schema": {
+        "$ref": "#/entities/PublicPlayerProfile"
+      },
+      "description": "PII-free public competitive profile for worldwide leaderboard rankings and player inspection."
+    },
+    "/matches/{matchId}": {
+      "schema": {
+        "$ref": "#/entities/MultiplayerMatch"
+      },
+      "description": "Real-time global competitive multiplayer match rooms."
+    },
+    "/matches/{matchId}/players/{playerId}": {
+      "schema": {
+        "$ref": "#/entities/MultiplayerMatchPlayer"
+      },
+      "description": "Live per-player scores and progress within a global multiplayer match."
+    }
+  }
+}

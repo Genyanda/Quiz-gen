@@ -1,0 +1,562 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    // Validation Blueprint for Private UserProgress
+    function isValidUserProgress(data, userId) {
+      let allFields = [
+        'uid',
+        'username',
+        'avatar',
+        'region',
+        'iq',
+        'playerLevel',
+        'xp',
+        'masterPoints',
+        'grandmasterClaimed',
+        'unlockedLevel',
+        'completedLevels',
+        'gold',
+        'gems',
+        'dailyStreakCurrent',
+        'dailyStreakLastClaim',
+        'dailyStreakTotalDays',
+        'ownedBackgrounds',
+        'equippedBackground',
+        'invAddTime',
+        'invFreezeTime',
+        'invFiftyFifty',
+        'invDoublePoints',
+        'mpWins',
+        'mpPlayed',
+        'gamesPlayed',
+        'bestScore',
+        'totalScore',
+        'totalCorrect',
+        'totalAnswered',
+        'bestStreak',
+        'createdAt',
+        'updatedAt'
+      ];
+      let validBackgrounds = ['default', 'aurora', 'observatory', 'royal', 'glacier'];
+      let validLevels = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+      return data.keys().hasAll(allFields) &&
+        data.keys().hasOnly(allFields) &&
+        isValidId(data.uid) &&
+        data.uid == userId &&
+        data.uid == request.auth.uid &&
+        data.username is string &&
+        data.username.size() >= 1 &&
+        data.username.size() <= 40 &&
+        data.avatar is string &&
+        data.avatar.size() >= 1 &&
+        data.avatar.size() <= 16 &&
+        data.region is string &&
+        data.region.size() >= 1 &&
+        data.region.size() <= 32 &&
+        data.iq is int &&
+        data.iq >= 50 &&
+        data.iq <= 300 &&
+        data.playerLevel is int &&
+        data.playerLevel >= 1 &&
+        data.playerLevel <= 100 &&
+        data.xp is int &&
+        data.xp >= 0 &&
+        data.xp <= 100000 &&
+        data.masterPoints is int &&
+        data.masterPoints >= 0 &&
+        data.masterPoints <= 1000000 &&
+        data.grandmasterClaimed is bool &&
+        data.unlockedLevel is int &&
+        data.unlockedLevel >= 1 &&
+        data.unlockedLevel <= 10 &&
+        data.completedLevels is list &&
+        data.completedLevels.size() <= 10 &&
+        data.completedLevels.hasOnly(validLevels) &&
+        data.gold is int &&
+        data.gold >= 0 &&
+        data.gold <= 10000000 &&
+        data.gems is int &&
+        data.gems >= 0 &&
+        data.gems <= 1000000 &&
+        data.dailyStreakCurrent is int &&
+        data.dailyStreakCurrent >= 0 &&
+        data.dailyStreakCurrent <= 36500 &&
+        data.dailyStreakLastClaim is string &&
+        data.dailyStreakLastClaim.size() <= 16 &&
+        data.dailyStreakTotalDays is int &&
+        data.dailyStreakTotalDays >= 0 &&
+        data.dailyStreakTotalDays <= 36500 &&
+        data.ownedBackgrounds is list &&
+        data.ownedBackgrounds.size() >= 1 &&
+        data.ownedBackgrounds.size() <= 10 &&
+        data.ownedBackgrounds.hasAll(['default']) &&
+        data.ownedBackgrounds.hasOnly(validBackgrounds) &&
+        data.equippedBackground is string &&
+        data.equippedBackground.size() >= 1 &&
+        data.equippedBackground.size() <= 32 &&
+        data.equippedBackground in validBackgrounds &&
+        data.invAddTime is int &&
+        data.invAddTime >= 0 &&
+        data.invAddTime <= 9999 &&
+        data.invFreezeTime is int &&
+        data.invFreezeTime >= 0 &&
+        data.invFreezeTime <= 9999 &&
+        data.invFiftyFifty is int &&
+        data.invFiftyFifty >= 0 &&
+        data.invFiftyFifty <= 9999 &&
+        data.invDoublePoints is int &&
+        data.invDoublePoints >= 0 &&
+        data.invDoublePoints <= 9999 &&
+        data.mpWins is int &&
+        data.mpWins >= 0 &&
+        data.mpPlayed is int &&
+        data.mpPlayed >= 0 &&
+        data.gamesPlayed is int &&
+        data.gamesPlayed >= 0 &&
+        data.bestScore is int &&
+        data.bestScore >= 0 &&
+        data.totalScore is int &&
+        data.totalScore >= 0 &&
+        data.totalCorrect is int &&
+        data.totalCorrect >= 0 &&
+        data.totalAnswered is int &&
+        data.totalAnswered >= 0 &&
+        data.bestStreak is int &&
+        data.bestStreak >= 0 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint for PII-Free PublicPlayerProfile
+    function isValidPublicProfile(data, userId) {
+      let allFields = [
+        'uid',
+        'username',
+        'avatar',
+        'region',
+        'isPublic',
+        'playerLevel',
+        'xp',
+        'masterPoints',
+        'rankLabel',
+        'rankGroup',
+        'iq',
+        'equippedBackground',
+        'completedLevelsCount',
+        'gamesPlayed',
+        'mpWins',
+        'mpPlayed',
+        'bestScore',
+        'totalCorrect',
+        'totalAnswered',
+        'bestStreak',
+        'createdAt',
+        'updatedAt'
+      ];
+      let validBackgrounds = ['default', 'aurora', 'observatory', 'royal', 'glacier'];
+      let validGroups = ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Legendary', 'Master', 'Grandmaster'];
+
+      return data.keys().hasAll(allFields) &&
+        data.keys().hasOnly(allFields) &&
+        isValidId(data.uid) &&
+        data.uid == userId &&
+        data.uid == request.auth.uid &&
+        data.username is string &&
+        data.username.size() >= 1 &&
+        data.username.size() <= 40 &&
+        data.avatar is string &&
+        data.avatar.size() >= 1 &&
+        data.avatar.size() <= 16 &&
+        data.region is string &&
+        data.region.size() >= 1 &&
+        data.region.size() <= 32 &&
+        data.isPublic is bool &&
+        data.isPublic == true &&
+        data.playerLevel is int &&
+        data.playerLevel >= 1 &&
+        data.playerLevel <= 100 &&
+        data.xp is int &&
+        data.xp >= 0 &&
+        data.xp <= 100000 &&
+        data.masterPoints is int &&
+        data.masterPoints >= 0 &&
+        data.masterPoints <= 1000000 &&
+        data.rankLabel is string &&
+        data.rankLabel.size() >= 1 &&
+        data.rankLabel.size() <= 40 &&
+        data.rankGroup is string &&
+        data.rankGroup in validGroups &&
+        data.iq is int &&
+        data.iq >= 50 &&
+        data.iq <= 300 &&
+        data.equippedBackground is string &&
+        data.equippedBackground in validBackgrounds &&
+        data.completedLevelsCount is int &&
+        data.completedLevelsCount >= 0 &&
+        data.completedLevelsCount <= 10 &&
+        data.gamesPlayed is int &&
+        data.gamesPlayed >= 0 &&
+        data.mpWins is int &&
+        data.mpWins >= 0 &&
+        data.mpPlayed is int &&
+        data.mpPlayed >= 0 &&
+        data.bestScore is int &&
+        data.bestScore >= 0 &&
+        data.totalCorrect is int &&
+        data.totalCorrect >= 0 &&
+        data.totalAnswered is int &&
+        data.totalAnswered >= 0 &&
+        data.bestStreak is int &&
+        data.bestStreak >= 0 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint for MultiplayerMatch
+    function isValidMatch(data, matchId) {
+      let allFields = [
+        'matchId',
+        'hostUid',
+        'hostName',
+        'status',
+        'category',
+        'questionCount',
+        'questionIds',
+        'participantUids',
+        'maxPlayers',
+        'createdAt',
+        'updatedAt'
+      ];
+      let validStatuses = ['waiting', 'active', 'finished'];
+      let validCategories = ['seasonal', 'science', 'popculture', 'world', 'tech', 'mix'];
+
+      return data.keys().hasAll(allFields) &&
+        data.keys().hasOnly(allFields) &&
+        isValidId(data.matchId) &&
+        data.matchId == matchId &&
+        isValidId(data.hostUid) &&
+        data.hostName is string &&
+        data.hostName.size() >= 1 &&
+        data.hostName.size() <= 40 &&
+        data.status is string &&
+        data.status in validStatuses &&
+        data.category is string &&
+        data.category in validCategories &&
+        data.questionCount is int &&
+        data.questionCount >= 3 &&
+        data.questionCount <= 12 &&
+        data.questionIds is list &&
+        data.questionIds.size() >= 3 &&
+        data.questionIds.size() <= 12 &&
+        data.questionIds[0] is string &&
+        data.participantUids is list &&
+        data.participantUids.size() >= 1 &&
+        data.participantUids.size() <= 4 &&
+        data.participantUids[0] is string &&
+        data.maxPlayers is int &&
+        data.maxPlayers >= 2 &&
+        data.maxPlayers <= 4 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint for MultiplayerMatchPlayer
+    function isValidMatchPlayer(data, playerId) {
+      let allFields = [
+        'uid',
+        'username',
+        'avatar',
+        'rankLabel',
+        'playerLevel',
+        'score',
+        'correct',
+        'answered',
+        'currentStreak',
+        'bestStreak',
+        'finished',
+        'isPublic',
+        'joinedAt',
+        'updatedAt'
+      ];
+
+      return data.keys().hasAll(allFields) &&
+        data.keys().hasOnly(allFields) &&
+        isValidId(data.uid) &&
+        data.uid == playerId &&
+        data.uid == request.auth.uid &&
+        data.username is string &&
+        data.username.size() >= 1 &&
+        data.username.size() <= 40 &&
+        data.avatar is string &&
+        data.avatar.size() >= 1 &&
+        data.avatar.size() <= 16 &&
+        data.rankLabel is string &&
+        data.rankLabel.size() >= 1 &&
+        data.rankLabel.size() <= 40 &&
+        data.playerLevel is int &&
+        data.playerLevel >= 1 &&
+        data.playerLevel <= 100 &&
+        data.score is int &&
+        data.score >= 0 &&
+        data.score <= 1000000 &&
+        data.correct is int &&
+        data.correct >= 0 &&
+        data.correct <= 20 &&
+        data.answered is int &&
+        data.answered >= 0 &&
+        data.answered <= 20 &&
+        data.currentStreak is int &&
+        data.currentStreak >= 0 &&
+        data.currentStreak <= 20 &&
+        data.bestStreak is int &&
+        data.bestStreak >= 0 &&
+        data.bestStreak <= 20 &&
+        data.finished is bool &&
+        data.isPublic is bool &&
+        data.isPublic == true &&
+        data.joinedAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProgress(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProgress(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'username',
+          'avatar',
+          'region',
+          'iq',
+          'playerLevel',
+          'xp',
+          'masterPoints',
+          'grandmasterClaimed',
+          'unlockedLevel',
+          'completedLevels',
+          'gold',
+          'gems',
+          'dailyStreakCurrent',
+          'dailyStreakLastClaim',
+          'dailyStreakTotalDays',
+          'ownedBackgrounds',
+          'equippedBackground',
+          'invAddTime',
+          'invFreezeTime',
+          'invFiftyFifty',
+          'invDoublePoints',
+          'mpWins',
+          'mpPlayed',
+          'gamesPlayed',
+          'bestScore',
+          'totalScore',
+          'totalCorrect',
+          'totalAnswered',
+          'bestStreak',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    match /public_profiles/{userId} {
+      allow get: if isValidId(userId) &&
+        (isOwner(userId) || (resource != null && existing().isPublic == true));
+      allow list: if resource != null && existing().isPublic == true;
+
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidPublicProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidPublicProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'username',
+          'avatar',
+          'region',
+          'isPublic',
+          'playerLevel',
+          'xp',
+          'masterPoints',
+          'rankLabel',
+          'rankGroup',
+          'iq',
+          'equippedBackground',
+          'completedLevelsCount',
+          'gamesPlayed',
+          'mpWins',
+          'mpPlayed',
+          'bestScore',
+          'totalCorrect',
+          'totalAnswered',
+          'bestStreak',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    match /matches/{matchId} {
+      allow get: if isValidId(matchId) &&
+        isVerifiedUser() &&
+        (resource == null || existing().status == 'waiting' || request.auth.uid in existing().participantUids);
+
+      allow list: if isVerifiedUser() &&
+        resource != null &&
+        (existing().status == 'waiting' || request.auth.uid in existing().participantUids);
+
+      allow create: if isValidId(matchId) &&
+        isVerifiedUser() &&
+        isValidMatch(incoming(), matchId) &&
+        incoming().hostUid == request.auth.uid &&
+        incoming().status == 'waiting' &&
+        incoming().participantUids.size() == 1 &&
+        incoming().participantUids[0] == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(matchId) &&
+        isVerifiedUser() &&
+        isValidMatch(incoming(), matchId) &&
+        existing().status != 'finished' &&
+        incoming().matchId == existing().matchId &&
+        incoming().hostUid == existing().hostUid &&
+        incoming().hostName == existing().hostName &&
+        incoming().category == existing().category &&
+        incoming().questionCount == existing().questionCount &&
+        incoming().questionIds == existing().questionIds &&
+        incoming().maxPlayers == existing().maxPlayers &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Action 1: Challenger joins an open waiting match
+          (
+            existing().status == 'waiting' &&
+            !(request.auth.uid in existing().participantUids) &&
+            existing().participantUids.size() < existing().maxPlayers &&
+            incoming().participantUids.size() == existing().participantUids.size() + 1 &&
+            incoming().participantUids.hasAll(existing().participantUids) &&
+            request.auth.uid in incoming().participantUids &&
+            incoming().status in ['waiting', 'active'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['participantUids', 'status', 'updatedAt'])
+          ) ||
+          // Action 2: Host starts waiting match with 2+ players
+          (
+            existing().hostUid == request.auth.uid &&
+            existing().status == 'waiting' &&
+            incoming().status == 'active' &&
+            incoming().participantUids == existing().participantUids &&
+            incoming().participantUids.size() >= 2 &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          ) ||
+          // Action 3: Participant marks active match as finished
+          (
+            request.auth.uid in existing().participantUids &&
+            existing().status == 'active' &&
+            incoming().status == 'finished' &&
+            incoming().participantUids == existing().participantUids &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          ) ||
+          // Action 4: Host closes an unfilled waiting match
+          (
+            existing().hostUid == request.auth.uid &&
+            existing().status == 'waiting' &&
+            incoming().status == 'finished' &&
+            incoming().participantUids == existing().participantUids &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+
+      allow delete: if false;
+
+      match /players/{playerId} {
+        allow get: if isValidId(matchId) &&
+          isValidId(playerId) &&
+          isVerifiedUser() &&
+          request.auth.uid in get(/databases/$(database)/documents/matches/$(matchId)).data.participantUids;
+
+        allow list: if isVerifiedUser() &&
+          resource != null &&
+          existing().isPublic == true;
+
+        allow create: if isValidId(matchId) &&
+          isValidId(playerId) &&
+          isOwner(playerId) &&
+          isValidMatchPlayer(incoming(), playerId) &&
+          request.auth.uid in get(/databases/$(database)/documents/matches/$(matchId)).data.participantUids &&
+          get(/databases/$(database)/documents/matches/$(matchId)).data.status != 'finished' &&
+          incoming().joinedAt == request.time &&
+          incoming().updatedAt == request.time;
+
+        allow update: if isValidId(matchId) &&
+          isValidId(playerId) &&
+          isOwner(playerId) &&
+          isValidMatchPlayer(incoming(), playerId) &&
+          request.auth.uid in get(/databases/$(database)/documents/matches/$(matchId)).data.participantUids &&
+          get(/databases/$(database)/documents/matches/$(matchId)).data.status != 'finished' &&
+          incoming().uid == existing().uid &&
+          incoming().joinedAt == existing().joinedAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'score',
+            'correct',
+            'answered',
+            'currentStreak',
+            'bestStreak',
+            'finished',
+            'updatedAt'
+          ]);
+
+        allow delete: if false;
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "QuizPulse",
+  "description": "A seasonal Liquid Glass trivia and party quiz game with solo and pass-and-play multiplayer modes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
